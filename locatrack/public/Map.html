@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>LocaTrack – CSPC Vendor Map</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+        #map {
+            height: 100vh;
+            width: 100%;
+        }
+
+        .info-window {
+            min-width: 200px;
+        }
+
+        .info-window h5 {
+            margin: 0 0 6px;
+        }
+
+        .info-window button {
+            margin-top: 8px;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="map"></div>
+
+    <script>
+        let map, infoWin;
+
+        /* ===== 1.  init map centered on CSPC ===== */
+        function initMap() {
+            map = new google.maps.Map(document.getElementById("map"), {
+                zoom: 18,
+                center: { lat: 13.626, lng: 123.1888 }, // CSPC main gate area
+                mapId: "" // optional cloud styling
+            });
+            infoWin = new google.maps.InfoWindow();
+
+            /* ===== 2.  pull vendors from OUR api ===== */
+            fetch("/api/vendors")
+                .then(r => r.json())
+                .then(vendors => {
+                    vendors.forEach(v => {
+                        if (!v.lat || !v.lng) return;
+
+                        const marker = new google.maps.Marker({
+                            position: { lat: parseFloat(v.lat), lng: parseFloat(v.lng) },
+                            map: map,
+                            title: v.name
+                        });
+
+                        const content = `
+              <div class="info-window">
+                <h5>${v.name}</h5>
+                <p>${v.description || ""}</p>
+                <button onclick="window.location.href='/order/${v.id}'">Order here</button>
+              </div>`;
+
+                        marker.addListener("click", () => {
+                            infoWin.setContent(content);
+                            infoWin.open(map, marker);
+                        });
+                    });
+                })
+                .catch(console.error);
+        }
+    </script>
+
+    <!-- ===== 3.  load Maps JS with YOUR key ===== -->
+    <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyBSVF4KKY3oUrrRMscgn68C5s54nqZ4Tj0&callback=initMap"
+        async defer>
+        </script>
+</body>
+
+</html> 

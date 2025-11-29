@@ -1,0 +1,3 @@
+RewriteEngine On
+RewriteCond %{REQUEST_URI} !^/locatrack/public/
+RewriteRule ^(.*)$ /locatrack/public/$1 [L]
