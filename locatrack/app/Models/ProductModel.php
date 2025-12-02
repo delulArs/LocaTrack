@@ -7,7 +7,7 @@ class ProductModel extends Model
 {
     protected $table = 'products';
     protected $primaryKey = 'id';
-    protected $allowedFields = ['vendor_id', 'name', 'description', 'price', 'stock', 'image'];
+    protected $allowedFields = ['vendor_id', 'name', 'description', 'price', 'stock', 'image' , 'category'];
     protected $useTimestamps = false;
 
     protected $validationRules = [
